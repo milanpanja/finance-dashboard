@@ -1,0 +1,97 @@
+Section A – MCQs
+1.b) 4
+2.b) 20
+3.b) 3
+4.c) 0
+5.c) Current date
+6.b) Data encryption
+
+Section B – Short Answer (Program-Based)
+
+7. Write a Python program to check whether a given number is a Prime number.
+num=int(input("Enter a number: "))
+if num > 1:
+    for i in range(2,num):
+        if (num % i) == 0:
+            print(num,"is not a prime number")
+            break
+    else:
+        print(num,"is a prime number")
+else:    
+    print(num,"is not a prime number")
+    
+8. Write a Python program to check whether a number is a Palindrome number
+num=int(input("Enter a number: "))
+temp=num
+rev=0
+while(num>0):
+    dig=num%10
+    rev=rev*10+dig
+    num=num//10
+if(temp==rev):
+    print(temp,"is a palindrome number")
+else:   
+    print(temp,"is not a palindrome number") 
+    
+#10. Write a Python program to find the sum of elements in a list.
+list1=[1,2,3,4,5]
+sum=0
+for i in list1:
+    sum=sum+i
+print("The sum of the elements in the list is: ",sum)
+
+11. Write a Python program to create a tuple and display its maximum value.
+tuple1=(1,2,3,4,5)
+max_value=max(tuple1)
+print("The maximum value in the tuple is: ",max_value)
+
+13. Write a Python program to display the current date using the datetime module.
+import datetime
+current_date=datetime.date.today()
+print("Current date: ",current_date)
+
+14. Write a Python program to write user input into a file named numbers.txt.
+num=int(input("Enter a number: "))
+with open("numbers.txt","w") as file:
+    file.write(str(num))
+print("Number has been written to numbers.txt")
+
+Section C – Long Answer (Program-Based)
+
+15. Write a Python program to display all Prime numbers between 1 and 100.
+for num in range(1, 101):
+    if num > 1:
+        for i in range(2, num):
+            if (num % i) == 0:
+                break
+        else:
+            print(num, "is a prime number")
+            
+17. Write a Python program to generate the following number pattern:
+ 1
+ 12
+ 123
+ 1234
+for i in range(1, 5):
+    for j in range(1, i + 1):
+        print(j, end="")
+    print() 
+    
+18. Write a Python program to store student details (roll number, name, marks) using a dictionary and display them.
+student_details = {
+    "roll_number": 1,
+    "name": "Milan Panja",
+    "marks": 85
+}
+for key, value in student_details.items():
+    print(key, ": ", value)
+    
+20. Write a Python program to read a file and count the number of lines, words, and characters in it.
+with open("numbers.txt", "r") as file:
+    content = file.read()
+    lines = content.splitlines()
+    words = content.split()
+    characters = len(content)
+    print("Number of lines: ", len(lines))
+    print("Number of words: ", len(words))
+    print("Number of characters: ", characters)
