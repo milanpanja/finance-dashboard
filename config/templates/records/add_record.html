@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-4 sm:p-6">
+
+    <div class="bg-white shadow-xl rounded-2xl p-6 sm:p-8 w-full max-w-md">
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-gray-700 text-center mb-4 sm:mb-6">
+            💰 Add New Record
+        </h2>
+
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{% url 'dashboard' %}" 
+               class="inline-block text-sm text-gray-600 hover:text-gray-800">
+               ← Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Form -->
+        <form id="recordForm" class="space-y-4">
+
+            <!-- Amount -->
+            <div>
+                <label class="block text-gray-600 mb-1">Amount</label>
+                <input type="number" id="amount" placeholder="Enter amount"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400" required>
+            </div>
+
+            <!-- Type -->
+            <div>
+                <label class="block text-gray-600 mb-1">Type</label>
+                <select id="type"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400">
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+            </div>
+
+            <!-- Category -->
+            <div>
+                <label class="block text-gray-600 mb-1">Category</label>
+                <input type="text" id="category" placeholder="e.g. Salary, Food, Rent"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400" required>
+            </div>
+
+            <!-- Date -->
+            <div>
+                <label class="block text-gray-600 mb-1">Date</label>
+                <input type="date" id="date"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400" required>
+            </div>
+
+            <!-- Note -->
+            <div>
+                <label class="block text-gray-600 mb-1">Note (Optional)</label>
+                <textarea id="note" placeholder="Add note..."
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-400"></textarea>
+            </div>
+
+            <!-- Button -->
+            <button type="submit"
+                class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition duration-200">
+                ➕ Add Record
+            </button>
+
+        </form>
+
+        <!-- Success Message -->
+        <p id="successMsg" class="text-green-600 text-center mt-4 hidden">
+            ✅ Record added successfully!
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById('recordForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const token = localStorage.getItem('access');
+
+    if (!token) {
+        alert("⚠️ Please login first");
+        window.location.href = "/login/";
+        return;
+    }
+
+    fetch('/api/records/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({
+            amount: document.getElementById('amount').value,
+            type: document.getElementById('type').value,
+            category: document.getElementById('category').value,
+            date: document.getElementById('date').value,
+            note: document.getElementById('note').value 
+        })
+    })
+    .then(async res => {
+        const data = await res.json();
+
+        if (res.ok) {
+            document.getElementById('successMsg').classList.remove('hidden');
+            document.getElementById('recordForm').reset();
+        } else if (res.status === 401) {
+            alert("Session expired. Please login again.");
+            localStorage.removeItem('access');
+            window.location.href = "/login/";
+        } else {
+            alert(JSON.stringify(data));
+        }
+    })
+    .catch(err => {
+        alert("Server error");
+        console.error(err);
+    });
+});
+</script>
+
+{% endblock %}

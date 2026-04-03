@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="min-h-screen bg-gray-100 p-4 sm:p-6 flex justify-center items-start">
+
+    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md w-full max-w-md">
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold mb-4 text-gray-700 text-center sm:mb-6">
+            ✏️ Edit Record
+        </h2>
+
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{% url 'dashboard' %}" 
+               class="inline-block text-sm text-gray-600 hover:text-gray-800">
+               ← Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Form -->
+        <form id="editRecordForm" class="space-y-4">
+
+            <div>
+                <label class="block mb-1 text-gray-600">Amount:</label>
+                <input type="number" id="amount" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400" required>
+            </div>
+
+            <div>
+                <label class="block mb-1 text-gray-600">Type:</label>
+                <select id="type" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400" required>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block mb-1 text-gray-600">Category:</label>
+                <input type="text" id="category" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400" required>
+            </div>
+
+            <div>
+                <label class="block mb-1 text-gray-600">Note:</label>
+                <input type="text" id="note" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400">
+            </div>
+
+            <div>
+                <label class="block mb-1 text-gray-600">Date:</label>
+                <input type="date" id="date" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400" required>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition duration-200">
+                Update Record
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+const token = localStorage.getItem('access');
+
+if (!token) {
+    alert("Please login first");
+    window.location.href = "/login/";
+}
+
+// Get record ID from URL
+const urlParams = new URLSearchParams(window.location.search);
+const recordId = urlParams.get('id');
+
+if (!recordId) {
+    alert("No record selected");
+    window.location.href = "/records/";
+}
+
+// Fetch record data
+fetch(`/api/records/${recordId}/`, {
+    headers: { 'Authorization': 'Bearer ' + token }
+})
+.then(res => res.json())
+.then(record => {
+    document.getElementById('amount').value = record.amount;
+    document.getElementById('type').value = record.type.toLowerCase();
+    document.getElementById('category').value = record.category;
+    document.getElementById('note').value = record.note || '';
+    document.getElementById('date').value = record.date;
+})
+.catch(err => {
+    console.error(err);
+    alert("Failed to fetch record data");
+});
+
+// Update record
+document.getElementById('editRecordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const updatedRecord = {
+        amount: document.getElementById('amount').value,
+        type: document.getElementById('type').value,
+        category: document.getElementById('category').value,
+        note: document.getElementById('note').value,
+        date: document.getElementById('date').value
+    };
+
+    fetch(`/api/records/${recordId}/`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify(updatedRecord)
+    })
+    .then(res => {
+        if (res.ok) {
+            alert("Record updated successfully");
+            window.location.href = "/records/";
+        } else if (res.status === 403) {
+            alert("You are not authorized to update this record");
+        } else {
+            alert("Failed to update record");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Server error");
+    });
+});
+</script>
+
+{% endblock %}

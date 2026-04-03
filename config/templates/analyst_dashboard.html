@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="p-4 sm:p-6 bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+        <h2 class="text-2xl font-bold text-gray-700">📊 Analyst Dashboard</h2>
+
+        <!-- Search -->
+        <input type="text" placeholder="Search..."
+               class="w-full sm:w-64 px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-xl shadow">
+            <p class="text-gray-500">Total Records</p>
+            <h3 class="text-xl font-bold">{{ records|length }}</h3>
+        </div>
+
+        <div class="bg-green-100 p-4 rounded-xl shadow">
+            <p class="text-gray-600">Income</p>
+            <h3 class="text-xl font-bold text-green-700">
+                ₹ {{ income_total }}
+            </h3>
+        </div>
+
+        <div class="bg-red-100 p-4 rounded-xl shadow">
+            <p class="text-gray-600">Expenses</p>
+            <h3 class="text-xl font-bold text-red-700">
+                ₹ {{ expense_total }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="bg-white shadow-lg rounded-xl overflow-x-auto">
+
+        <!-- Table Header -->
+        <div class="p-4 border-b flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-700">Transactions</h3>
+        </div>
+
+        <!-- Table -->
+        <table class="w-full text-left min-w-[500px]">
+            <thead class="bg-gray-200 text-gray-600 uppercase text-sm">
+                <tr>
+                    <th class="p-3">Amount</th>
+                    <th class="p-3">Type</th>
+                    <th class="p-3">Category</th>
+                </tr>
+            </thead>
+
+            <tbody class="text-gray-700">
+                {% for record in records %}
+                <tr class="border-b hover:bg-gray-50 transition">
+
+                    <td class="p-3 font-semibold">
+                        ₹ {{ record.amount }}
+                    </td>
+
+                    <td class="p-3">
+                        {% if record.type == "income" %}
+                            <span class="px-2 py-1 bg-green-200 text-green-800 rounded-full text-xs">
+                                Income
+                            </span>
+                        {% else %}
+                            <span class="px-2 py-1 bg-red-200 text-red-800 rounded-full text-xs">
+                                Expense
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="p-3">
+                        {{ record.category }}
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center p-4 text-gray-500">
+                        No records found 🚫
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

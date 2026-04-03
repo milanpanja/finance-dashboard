@@ -1,0 +1,81 @@
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 px-4">
+
+    <form id="loginForm" class="bg-white p-6 sm:p-8 md:p-10 rounded-2xl shadow-2xl w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg">
+        
+        <!-- Title -->
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 text-center mb-6">
+            🔐 Welcome Back
+        </h2>
+
+        <!-- Email -->
+        <div class="mb-4">
+            <label class="block text-gray-600 mb-1 text-sm sm:text-base">Email</label>
+            <input id="email"
+                class="w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm sm:text-base"
+                placeholder="Enter your email"
+                required>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-6">
+            <label class="block text-gray-600 mb-1 text-sm sm:text-base">Password</label>
+            <input id="password" type="password"
+                class="w-full px-3 sm:px-4 py-2 sm:py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm sm:text-base"
+                placeholder="Enter your password"
+                required>
+        </div>
+
+        <!-- Button -->
+        <button type="submit"
+            class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-2 sm:py-3 rounded-lg font-semibold hover:scale-105 transition text-sm sm:text-base">
+            Login
+        </button>
+
+        <!-- Error -->
+        <p id="errorMsg" class="text-red-500 mt-3 text-center text-sm sm:text-base hidden"></p>
+
+    </form>
+
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    fetch('/api/login/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+    })
+    .then(async res => {
+        const data = await res.json();
+
+        if (res.ok) {
+            // Save token
+            localStorage.setItem("access", data.access);
+
+            // Redirect based on role
+            if (data.role === "admin") window.location.href = "/admin-dashboard/";
+            else if (data.role === "analyst") window.location.href = "/analyst-dashboard/";
+            else window.location.href = "/viewer-dashboard/";
+        } else {
+            // Show error
+            const msg = data.error || "Invalid login";
+            document.getElementById('errorMsg').innerText = msg;
+            document.getElementById('errorMsg').classList.remove('hidden');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById('errorMsg').innerText = "Server error";
+        document.getElementById('errorMsg').classList.remove('hidden');
+    });
+});
+</script>

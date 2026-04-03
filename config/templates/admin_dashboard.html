@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="p-6 bg-gray-100 min-h-screen">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+        <h2 class="text-2xl font-bold text-gray-700">⚙️ Admin Dashboard</h2>
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'user_list' %}" class="bg-purple-500 text-white px-4 py-2 rounded-lg shadow hover:bg-purple-600">
+                Manage Users
+            </a>
+
+            <a href="{% url 'record_list' %}" class="bg-blue-500 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-600">
+                Manage Records
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+        <div class="bg-green-100 p-6 rounded-xl shadow">
+            <h3 class="text-gray-600">Income</h3>
+            <p id="income" class="text-2xl font-bold text-green-700">₹ {{ income }}</p>
+        </div>
+
+        <div class="bg-red-100 p-6 rounded-xl shadow">
+            <h3 class="text-gray-600">Expense</h3>
+            <p id="expense" class="text-2xl font-bold text-red-700">₹ {{ expense }}</p>
+        </div>
+
+        <div class="bg-blue-100 p-6 rounded-xl shadow">
+            <h3 class="text-gray-600">Balance</h3>
+            <p id="balance" class="text-2xl font-bold text-blue-700">₹ {{ balance }}</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white p-6 rounded-xl shadow">
+        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+            <a href="/records/add/" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 text-center">
+                ➕ Add Record
+            </a>
+
+            <a href="/users/add/" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 text-center">
+                👤 Add User
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+<script>
+const token = localStorage.getItem('access');
+
+fetch('/api/dashboard/', {
+    headers: {
+        'Authorization': 'Bearer ' + token
+    }
+})
+.then(res => res.json())
+.then(data => {
+    document.getElementById('income').innerText = "₹ " + data.income;
+    document.getElementById('expense').innerText = "₹ " + data.expense;
+    document.getElementById('balance').innerText = "₹ " + data.balance;
+});
+</script>

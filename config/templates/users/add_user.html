@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-4 sm:p-6">
+
+    <div class="bg-white shadow-xl rounded-2xl p-6 sm:p-8 w-full max-w-md">
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-gray-700 text-center mb-4 sm:mb-6">
+            👤 Create New User
+        </h2>
+
+        <!-- Back Button -->
+        <div class="mb-4">
+            <a href="{% url 'dashboard' %}" 
+               class="inline-block text-sm text-gray-600 hover:text-gray-800 mb-2 sm:mb-4">
+               ← Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Form -->
+        <form id="userForm" class="space-y-4">
+
+            <div>
+                <label class="block text-gray-600 mb-1">First Name</label>
+                <input type="text" id="first_name"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    placeholder="Enter first name" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-600 mb-1">Last Name</label>
+                <input type="text" id="last_name"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    placeholder="Enter last name" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-600 mb-1">Email</label>
+                <input type="email" id="email"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    placeholder="Enter email" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-600 mb-1">Password</label>
+                <input type="password" id="password"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    placeholder="Enter password" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-600 mb-1">Role</label>
+                <select id="role"
+                    class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400">
+                    <option value="admin">Admin</option>
+                    <option value="analyst">Analyst</option>
+                    <option value="viewer">Viewer</option>
+                </select>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition duration-200">
+                ➕ Create User
+            </button>
+
+        </form>
+
+        <!-- Success Message -->
+        <p id="successMsg" class="text-green-600 text-center mt-4 hidden">
+            ✅ User created successfully!
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.getElementById('userForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    fetch('/api/register/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            first_name: document.getElementById('first_name').value,
+            last_name: document.getElementById('last_name').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+            role: document.getElementById('role').value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('successMsg').classList.remove('hidden');
+
+        // Reset form
+        document.getElementById('userForm').reset();
+    })
+    .catch(err => {
+        alert("Error creating user");
+        console.error(err);
+    });
+});
+</script>
+
+{% endblock %}
